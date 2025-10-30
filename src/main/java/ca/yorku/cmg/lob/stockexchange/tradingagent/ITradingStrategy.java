@@ -1,10 +1,12 @@
 package ca.yorku.cmg.lob.stockexchange.tradingagent;
 
 import ca.yorku.cmg.lob.stockexchange.events.Event;
+import ca.yorku.cmg.lob.trader.Trader;
+import ca.yorku.cmg.lob.tradestandards.IOrder;
 
 /**
  * Interface for accessing TradingStrategy functionality.
  */
 public interface ITradingStrategy {
-	void actOnEvent(Event e, int pos, int price);
+    IOrder actOnEvent(Event e, Trader trader, int pos, int price);
 }
