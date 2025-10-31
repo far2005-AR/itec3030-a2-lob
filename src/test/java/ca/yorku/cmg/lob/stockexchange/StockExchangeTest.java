@@ -9,7 +9,6 @@ import java.util.ArrayList;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import ca.yorku.cmg.lob.orderbook.Order;
@@ -70,12 +69,8 @@ class StockExchangeTest {
 	 */
 	@Test
 	void pollingTest() {
-		
-		for (int i = 0; i <= 30; i++) {
-			for (TradingAgent t : this.traders) {
-				t.timeAdvancedTo(i);
-			}
-		}
+		// Run events to trigger the Observer pattern
+		exc.getNewsBoard().runEventsList();
 				
 		System.out.println("OBSERVED:" + exc.getLogTestSample());
 		System.out.println("EXPECTED:" + expectedVal);
@@ -89,7 +84,6 @@ class StockExchangeTest {
 	 * This test does not initially pass. It requires a solution to the observer part of the assignment for it to pass.
 	 * To turn it off while working on the first parts uncomment the @Disabled annotation below. 
 	 */
-	@Disabled
 	@Test
 	void pushTest() {
 		

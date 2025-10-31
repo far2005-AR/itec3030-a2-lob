@@ -3,13 +3,16 @@ package ca.yorku.cmg.lob.stockexchange.events;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Set;
 
 import ca.yorku.cmg.lob.security.Security;
 import ca.yorku.cmg.lob.security.SecurityList;
+import ca.yorku.cmg.lob.stockexchange.tradingagent.INewsObserver;
 
 /**
  * A NewsBoard object generates and shares financial/economic events that affect specific securities 
@@ -18,6 +21,9 @@ public class NewsBoard {
 
 	//Events are queued ordered by time
 	PriorityQueue<Event> eventQueue = new PriorityQueue<>((e1, e2) -> Long.compare(e1.getTime(), e2.getTime()));
+	
+	// List of observers to notify
+	private List<INewsObserver> observers = new ArrayList<>();
 
 	SecurityList securities;
 	
@@ -29,6 +35,32 @@ public class NewsBoard {
     private static final Set<String> VALID_EVENTS = new HashSet<>(
 	        Arrays.asList("Good", "Bad")
     );
+    
+    /**
+     * Register an observer to receive event notifications
+     * @param observer The observer to register
+     */
+    public void registerObserver(INewsObserver observer) {
+        observers.add(observer);
+    }
+    
+    /**
+     * Unregister an observer from receiving event notifications
+     * @param observer The observer to unregister
+     */
+    public void unregisterObserver(INewsObserver observer) {
+        observers.remove(observer);
+    }
+    
+    /**
+     * Notify all registered observers about an event
+     * @param event The event to notify about
+     */
+    private void notifyObservers(Event event) {
+        for (INewsObserver observer : observers) {
+            observer.update(event);
+        }
+    }
 	
 	
     /**
@@ -113,10 +145,13 @@ public class NewsBoard {
 	
 	
 	/**
-	 * Stub for the observer part. Runs the entire queue of events and sends notifications to registered trading agents.   
+	 * Runs the entire queue of events and sends notifications to registered trading agents.   
 	 */
 	public void runEventsList() {
-
+		while (!eventQueue.isEmpty()) {
+			Event event = eventQueue.poll();
+			notifyObservers(event);
+		}
 	}
 	
 	

@@ -6,11 +6,10 @@ import ca.yorku.cmg.lob.stockexchange.events.NewsBoard;
 import ca.yorku.cmg.lob.trader.Trader;
 import ca.yorku.cmg.lob.tradestandards.IOrder;
 
-
 /**
  * An trading agent that receives news and reacts by submitting ask or bid orders.
  */
-public abstract class TradingAgent {
+public abstract class TradingAgent implements INewsObserver {
 	protected Trader t;
 	protected StockExchange exc;
 	protected NewsBoard news;
@@ -28,40 +27,26 @@ public abstract class TradingAgent {
 		this.exc = e;
 		this.news = n;
 		this.strategy = strategy;
-	}
-	
-	/**
-	 * Method to be called as time advances to {@code time}. In response the TradingAgent will poll the NewsBoard for events.
-	 * @param time The time to advance to.
-	 */
-	public void timeAdvancedTo(long time) {
-		pollForEvents(time);
+		// Register this agent as an observer with the NewsBoard
+		this.news.registerObserver(this);
 	}
 
 	/**
- * Examine if an event is relevant for the Agent, i.e., if the Agent has a position on it.
- * @param e The {@linkplain Event} object in question
- */
-private void examineEvent(Event e) {
-    int positionInSecurity = exc.getAccounts().getTraderAccount(t).getPosition(e.getSecrity().getTicker());
-    if (positionInSecurity > 0) {
-        IOrder newOrder = strategy.actOnEvent(e, t, positionInSecurity, exc.getPrice(e.getSecrity().getTicker()));
-        if (newOrder != null) {
-            exc.submitOrder(newOrder, e.getTime());
-        }
-    }
-}
-
-	
-	/**
-	 * Check into the {@linkplain NewsBoard} if there are any events at time {@code time}. If there is one (it assumes only one event at a time), send it for examination.
-	 * @param time The time for which to poll for events. Unit is days.
+	 * Examine if an event is relevant for the Agent, i.e., if the Agent has a position on it.
+	 * @param e The {@linkplain Event} object in question
 	 */
-	private void pollForEvents(long time) {
-		Event e = news.getEventAt(time);
-		if (e!=null) {
-			examineEvent(e);
+	private void examineEvent(Event e) {
+		int positionInSecurity = exc.getAccounts().getTraderAccount(t).getPosition(e.getSecrity().getTicker());
+		if (positionInSecurity > 0) {
+			IOrder newOrder = strategy.actOnEvent(e, t, positionInSecurity, exc.getPrice(e.getSecrity().getTicker()));
+			if (newOrder != null) {
+				exc.submitOrder(newOrder, e.getTime());
+			}
 		}
+	}
 
+	@Override
+	public void update(Event e) {
+		examineEvent(e);
 	}
 }
